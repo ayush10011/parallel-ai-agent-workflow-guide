@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Parallel AI Agent Development Workflow Guide</title>
+    <meta
+      name="description"
+      content="A practical guide for running multiple AI agents in parallel during software development."
+    >
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f8fb;
+        --surface: #ffffff;
+        --surface-soft: #eef2f7;
+        --text: #172033;
+        --muted: #5e6a7d;
+        --line: #d7dee8;
+        --accent: #176b87;
+        --accent-strong: #0f4f66;
+        --green: #2f7d4f;
+        --yellow: #a66f00;
+        --red: #b34242;
+        --shadow: 0 12px 34px rgba(30, 42, 64, 0.09);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      nav {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .brand {
+        font-weight: 760;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .nav-links a:hover {
+        color: var(--accent-strong);
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 34px 22px 64px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+        gap: 26px;
+        align-items: center;
+        padding: 22px 0 30px;
+      }
+
+      h1 {
+        font-size: clamp(38px, 5vw, 68px);
+        line-height: 1;
+        margin: 0 0 20px;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        font-size: 28px;
+        margin: 52px 0 16px;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        font-size: 20px;
+        margin: 28px 0 10px;
+        letter-spacing: 0;
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 18px;
+        max-width: 720px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 650;
+      }
+
+      .button.primary {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      .agent-map {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .map-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .node {
+        min-height: 88px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .node.coordinator {
+        grid-column: 1 / -1;
+        background: #e7f3f5;
+        border-color: #a9d4dc;
+      }
+
+      .node strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .node span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .rule {
+        margin-top: 12px;
+        padding: 12px;
+        background: #fff8e8;
+        border: 1px solid #ead29b;
+        border-radius: 8px;
+        color: #634300;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+      }
+
+      .card p {
+        color: var(--muted);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0 26px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        display: table;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--surface-soft);
+        font-size: 13px;
+        text-transform: uppercase;
+        color: #465267;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      code,
+      pre {
+        font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      }
+
+      pre {
+        background: #172033;
+        color: #eef5ff;
+        overflow-x: auto;
+        padding: 16px;
+        border-radius: 8px;
+      }
+
+      .status-board td:nth-child(3)::before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--yellow);
+        margin-right: 8px;
+      }
+
+      .status-board tr:nth-child(2) td:nth-child(3)::before {
+        background: var(--green);
+      }
+
+      .status-board tr:nth-child(4) td:nth-child(3)::before {
+        background: var(--red);
+      }
+
+      .callout {
+        background: #eaf6f2;
+        border: 1px solid #b7d9cb;
+        border-radius: 8px;
+        padding: 18px;
+        margin-top: 22px;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        padding: 28px 0 0;
+        margin-top: 48px;
+        font-size: 14px;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        nav {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .map-grid {
+          grid-template-columns: 1fr;
+        }
+
+        table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="#">Parallel AI Agents</a>
+        <div class="nav-links">
+          <a href="#approaches">Approaches</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#conflicts">Conflicts</a>
+          <a href="#examples">Examples</a>
+          <a href="#efficiency">Efficiency</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Parallel AI Agent Development Workflow Guide</h1>
+          <p class="lead">
+            A practical operating model for using subagents, agent views, agent teams,
+            worktrees, and batch processing to move faster without creating chaos in the codebase.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#workflow">Open Workflow</a>
+            <a class="button" href="https://github.com/ayush10011/parallel-ai-agent-workflow-guide">View Repository</a>
+          </div>
+        </div>
+
+        <aside class="agent-map" aria-label="Parallel agent map">
+          <strong>Agent Coordination Map</strong>
+          <div class="map-grid">
+            <div class="node coordinator">
+              <strong>Coordinator</strong>
+              <span>Plans, assigns ownership, integrates results</span>
+            </div>
+            <div class="node">
+              <strong>Explorer</strong>
+              <span>Reads code and maps risks</span>
+            </div>
+            <div class="node">
+              <strong>Implementer</strong>
+              <span>Changes scoped files</span>
+            </div>
+            <div class="node">
+              <strong>Reviewer</strong>
+              <span>Checks behavior and tests</span>
+            </div>
+            <div class="node">
+              <strong>Test Runner</strong>
+              <span>Runs targeted validation</span>
+            </div>
+            <div class="node">
+              <strong>Docs Agent</strong>
+              <span>Updates guides and release notes</span>
+            </div>
+            <div class="node">
+              <strong>PM Agent</strong>
+              <span>Tracks blockers and readiness</span>
+            </div>
+          </div>
+          <div class="rule">Use parallel agents when the work is wide. Use one agent when the work is deep.</div>
+        </aside>
+      </section>
+
+      <section id="approaches">
+        <h2>Core Approaches</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Purpose</th>
+              <th>Best Used For</th>
+              <th>Advantages</th>
+              <th>Limitations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Subagents</td>
+              <td>Delegate focused tasks</td>
+              <td>Research, implementation slices, reviews</td>
+              <td>Fast discovery and execution</td>
+              <td>Needs clear task boundaries</td>
+            </tr>
+            <tr>
+              <td>Agent view</td>
+              <td>Monitor active work</td>
+              <td>Long-running parallel sessions</td>
+              <td>Improves visibility</td>
+              <td>Requires disciplined tracking</td>
+            </tr>
+            <tr>
+              <td>Agent teams</td>
+              <td>Assign specialized roles</td>
+              <td>Projects with planning, code, QA, docs</td>
+              <td>Mirrors real teams</td>
+              <td>Can add overhead</td>
+            </tr>
+            <tr>
+              <td>Worktrees</td>
+              <td>Isolate code edits</td>
+              <td>Parallel changes in one repo</td>
+              <td>Prevents working-directory collisions</td>
+              <td>Merge conflicts can still happen</td>
+            </tr>
+            <tr>
+              <td>Batch processing</td>
+              <td>Repeat tasks across chunks</td>
+              <td>Refactors, migrations, audits</td>
+              <td>Excellent throughput</td>
+              <td>Can waste tokens if chunks are broad</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="workflow">
+        <h2>Recommended Workflow</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>1. Plan</h3>
+            <p>Define the objective, success criteria, independent work units, and integration order.</p>
+          </article>
+          <article class="card">
+            <h3>2. Isolate</h3>
+            <p>Create branches or worktrees for agents that will edit files.</p>
+          </article>
+          <article class="card">
+            <h3>3. Assign</h3>
+            <p>Give each agent exact ownership, constraints, verification steps, and output format.</p>
+          </article>
+          <article class="card">
+            <h3>4. Monitor</h3>
+            <p>Track scope, status, changed files, blockers, and test results.</p>
+          </article>
+          <article class="card">
+            <h3>5. Integrate</h3>
+            <p>Merge one workstream at a time, starting with shared contracts and types.</p>
+          </article>
+          <article class="card">
+            <h3>6. Verify</h3>
+            <p>Run targeted checks first, then full integration tests after merging.</p>
+          </article>
+        </div>
+
+        <h3>Worktree Setup</h3>
+        <pre><code>git fetch origin
+git worktree add ../repo-auth-refactor -b auth-refactor origin/main
+git worktree add ../repo-billing-refactor -b billing-refactor origin/main
+git worktree add ../repo-ui-refactor -b ui-refactor origin/main</code></pre>
+
+        <h3>Agent Task Prompt</h3>
+        <pre><code>You own packages/auth/** only.
+
+Task:
+- Replace legacy session helpers with SessionService.
+- Update tests in the same package.
+- Do not edit shared utilities.
+- If shared changes are needed, report them instead of making them.
+
+Return:
+1. Summary
+2. Files changed
+3. Tests run
+4. Remaining risks</code></pre>
+      </section>
+
+      <section id="conflicts">
+        <h2>Conflict Handling</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Conflict</th>
+              <th>Example</th>
+              <th>Resolution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text conflict</td>
+              <td>Two agents edit the same function</td>
+              <td>Merge manually and preserve intended behavior</td>
+            </tr>
+            <tr>
+              <td>API conflict</td>
+              <td>One agent changes a function signature</td>
+              <td>Update dependents in integration order</td>
+            </tr>
+            <tr>
+              <td>Test conflict</td>
+              <td>Tests assume different behavior</td>
+              <td>Clarify the expected behavior with the coordinator</td>
+            </tr>
+            <tr>
+              <td>Generated file conflict</td>
+              <td>Snapshots or lockfiles changed by multiple agents</td>
+              <td>Regenerate from the integrated branch</td>
+            </tr>
+            <tr>
+              <td>Architecture conflict</td>
+              <td>Agents create competing abstractions</td>
+              <td>Coordinator chooses one design and asks agents to adapt</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="examples">
+        <h2>Real-World Examples</h2>
+        <h3>Large-Scale Refactoring</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Assignment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Explorer</td>
+              <td>Find all uses of the deprecated API</td>
+            </tr>
+            <tr>
+              <td>Backend Agent</td>
+              <td>Migrate backend services</td>
+            </tr>
+            <tr>
+              <td>Frontend Agent</td>
+              <td>Migrate client calls</td>
+            </tr>
+            <tr>
+              <td>Test Agent</td>
+              <td>Update mocks and fixtures</td>
+            </tr>
+            <tr>
+              <td>Reviewer</td>
+              <td>Check behavior, error handling, and tests</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Project Management</h3>
+        <table class="status-board">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Release notes</td>
+              <td>Docs Agent</td>
+              <td>Complete</td>
+              <td>Drafted from accepted changes</td>
+            </tr>
+            <tr>
+              <td>Regression tests</td>
+              <td>QA Agent</td>
+              <td>In progress</td>
+              <td>Two failing tests under review</td>
+            </tr>
+            <tr>
+              <td>Breaking changes</td>
+              <td>Risk Agent</td>
+              <td>Blocked</td>
+              <td>Waiting on migration decision</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="efficiency">
+        <h2>Efficiency Recommendations</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Practice</th>
+              <th>Why It Helps</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Give exact paths</td>
+              <td>Prevents broad repo exploration and saves tokens</td>
+            </tr>
+            <tr>
+              <td>Use read-only explorers first</td>
+              <td>Reduces implementation mistakes</td>
+            </tr>
+            <tr>
+              <td>Share summaries instead of logs</td>
+              <td>Keeps context compact</td>
+            </tr>
+            <tr>
+              <td>Require structured output</td>
+              <td>Makes integration faster</td>
+            </tr>
+            <tr>
+              <td>Stop completed agents</td>
+              <td>Frees resources and attention</td>
+            </tr>
+            <tr>
+              <td>Batch similar tasks</td>
+              <td>Reuses prompt patterns across chunks</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Best operating rule:</strong>
+          keep each agent narrow, keep shared decisions centralized, and verify after integration.
+        </div>
+      </section>
+
+      <footer>
+        Built for practical AI-assisted development workflows. Repository:
+        <a href="https://github.com/ayush10011/parallel-ai-agent-workflow-guide">ayush10011/parallel-ai-agent-workflow-guide</a>
+      </footer>
+    </main>
+  </body>
+</html>
